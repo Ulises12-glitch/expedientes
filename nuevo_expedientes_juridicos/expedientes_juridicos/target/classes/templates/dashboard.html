@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Expedientes Jurídicos</title>
+
+    <!-- Estilos del Dashboard y del Sidebar -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}"> <!-- LÍNEA AGREGADA -->
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR COMPARTIDO -->
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Bienvenido al Sistema de Expedientes Jurídicos</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="user-avatar"
+                     th:text="${#strings.substring(username,0,1).toUpperCase()}">
+                    U
+                </div>
+
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+
+                    <span th:if="${role == 'ROLE_ADMIN'}">
+                        Administrador
+                    </span>
+
+                    <span th:if="${role == 'ROLE_ABOGADO'}">
+                        Abogado
+                    </span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- BIENVENIDA -->
+        <section class="welcome-section">
+
+            <h2>
+                Hola,
+                <span th:text="${username}">Usuario</span>
+            </h2>
+
+            <p>Este es el resumen de tu actividad en el sistema.</p>
+
+        </section>
+
+        <!-- ESTADÍSTICAS -->
+        <section class="statistics-grid">
+
+            <article class="stat-card">
+
+                <div class="stat-icon blue">▤</div>
+
+                <div>
+
+                    <span th:if="${role == 'ROLE_ADMIN'}">
+                        Total de expedientes
+                    </span>
+
+                    <span th:if="${role == 'ROLE_ABOGADO'}">
+                        Mis expedientes
+                    </span>
+
+                    <h3 th:text="${totalFiles != null ? totalFiles : 0}">
+                        0
+                    </h3>
+
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon green">♙</div>
+
+                <div>
+                    <span>Clientes</span>
+
+                    <h3 th:text="${totalClients != null ? totalClients : 0}">
+                        0
+                    </h3>
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon orange">▦</div>
+
+                <div>
+                    <span>Citas próximas</span>
+
+                    <h3 th:text="${totalAppointments != null ? totalAppointments : 0}">
+                        0
+                    </h3>
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon purple">☑</div>
+
+                <div>
+                    <span>Tareas pendientes</span>
+
+                    <h3 th:text="${totalTasks != null ? totalTasks : 0}">
+                        0
+                    </h3>
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- CONTENIDO -->
+        <section class="content-grid">
+
+            <!-- ACTIVIDAD RECIENTE -->
+            <article class="content-card">
+
+                <div class="card-header">
+                    <h3>Actividad reciente</h3>
+                </div>
+
+                <div class="activity-list"
+                     th:if="${recentActivities != null
+                     and not #lists.isEmpty(recentActivities)}">
+
+                    <div class="activity-item"
+                         th:each="activity : ${recentActivities}">
+
+                        <div class="activity-icon">▤</div>
+
+                        <div class="activity-details">
+
+                            <strong th:text="${activity.action}">
+                                Acción realizada
+                            </strong>
+
+                            <p th:text="${activity.descripcion != null
+                            ? activity.descripcion : 'Sin descripción'}">
+                                Descripción
+                            </p>
+
+                            <span>
+                                Expediente:
+                                <strong th:text="${activity.numFile}">
+                                    EXP-001
+                                </strong>
+                            </span>
+
+                            <small th:text="${#temporals.format(
+                            activity.dateTime, 'dd/MM/yyyy HH:mm')}">
+                                Fecha
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- SIN ACTIVIDADES -->
+                <div class="empty-state"
+                     th:if="${recentActivities == null
+                     or #lists.isEmpty(recentActivities)}">
+
+                    <div class="empty-icon">▤</div>
+
+                    <p>
+                        No hay actividades recientes registradas.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <!-- RESUMEN DEL SISTEMA -->
+            <article class="content-card">
+
+                <div class="card-header">
+                    <h3>Resumen del sistema</h3>
+                </div>
+
+                <div class="summary-item">
+
+                    <span>Tipo de cuenta</span>
+
+                    <strong th:if="${role == 'ROLE_ADMIN'}">
+                        Administrador
+                    </strong>
+
+                    <strong th:if="${role == 'ROLE_ABOGADO'}">
+                        Abogado
+                    </strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span>Usuario conectado</span>
+
+                    <strong th:text="${username}">
+                        Usuario
+                    </strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span>Estado de sesión</span>
+
+                    <strong class="status-active">
+                        Activa
+                    </strong>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            Sistema de Expedientes Jurídicos
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

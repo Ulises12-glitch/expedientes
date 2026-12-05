@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Eventos legales | Sistema Jurídico</title>
+
+    <!-- Estilos globales y del módulo -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}"> <!-- Reutilizamos clases globales -->
+    <link rel="stylesheet" th:href="@{/css/legal-events.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{sidebar :: sidebar('ROLE_ADMIN')}"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER / TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1>Gestión de eventos legales</h1>
+                <p>Registro, organización y seguimiento de actuaciones jurídicas.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                    <span th:if="${role == 'ROLE_ABOGADO'}">Abogado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO -->
+        <section class="appointments-content">
+
+            <!-- TITLE -->
+            <div class="page-title-section">
+                <div>
+                    <h2>Eventos legales</h2>
+                    <p>Administra las actuaciones y eventos relacionados con los expedientes.</p>
+                </div>
+
+                <button class="btn-primary" type="button">
+                    <i class="fa-solid fa-plus"></i> Nuevo evento
+                </button>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Total de eventos</span>
+                        <h3>10</h3> <!-- TODO: Reemplazar con th:text="${#lists.size(events)}" -->
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon purple">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Actuaciones jurídicas</span>
+                        <h3>10</h3> <!-- TODO: Reemplazar con tu variable dinámica -->
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon orange">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Expedientes relacionados</span>
+                        <h3>8</h3> <!-- TODO: Reemplazar con tu variable dinámica -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <section class="table-section">
+
+                <div class="table-header">
+                    <div>
+                        <h3>Listado de eventos legales</h3>
+                        <p>Información general de las actuaciones jurídicas registradas.</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="legalEventsTable">
+                        <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Tipo de evento</th>
+                            <th>Expediente</th>
+                            <th>Abogado</th>
+                            <th>Fecha del evento</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- TODO: Reemplazar este bloque con th:each cuando conectes la BD -->
+                        <tr>
+                            <td><strong>Presentación de demanda</strong></td>
+                            <td>Presentación judicial</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>10/11/2026</td>
+                            <td>Presentación inicial de la demanda ante el juzgado.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn-edit" type="button" title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Audiencia preliminar</strong></td>
+                            <td>Audiencia</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>12/11/2026</td>
+                            <td>Audiencia preliminar programada para revisión del caso.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button class="btn-edit" type="button" title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- (Puedes dejar las demás filas igual que las tenías, solo asegúrate de cambiar el td del título a <strong> y los botones al nuevo formato) -->
+
+                        <tr>
+                            <td><strong>Entrega de pruebas</strong></td>
+                            <td>Documentación</td>
+                            <td>3</td>
+                            <td>1</td>
+                            <td>14/11/2026</td>
+                            <td>Entrega de documentación probatoria correspondiente al expediente.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Resolución judicial</strong></td>
+                            <td>Resolución</td>
+                            <td>4</td>
+                            <td>3</td>
+                            <td>15/11/2026</td>
+                            <td>Registro de resolución emitida por la autoridad judicial.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Notificación judicial</strong></td>
+                            <td>Notificación</td>
+                            <td>5</td>
+                            <td>2</td>
+                            <td>16/11/2026</td>
+                            <td>Registro de notificación relacionada con el procedimiento.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Revisión documental</strong></td>
+                            <td>Revisión</td>
+                            <td>6</td>
+                            <td>1</td>
+                            <td>17/11/2026</td>
+                            <td>Revisión de documentos y evidencias del expediente.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Acuerdo procesal</strong></td>
+                            <td>Acuerdo</td>
+                            <td>7</td>
+                            <td>3</td>
+                            <td>18/11/2026</td>
+                            <td>Registro de acuerdo relacionado con el proceso jurídico.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Ratificación de documentos</strong></td>
+                            <td>Documentación</td>
+                            <td>8</td>
+                            <td>2</td>
+                            <td>19/11/2026</td>
+                            <td>Ratificación de documentos presentados en el procedimiento.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Seguimiento del proceso</strong></td>
+                            <td>Seguimiento</td>
+                            <td>9</td>
+                            <td>1</td>
+                            <td>20/11/2026</td>
+                            <td>Seguimiento del avance y situación actual del proceso.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Comparecencia</strong></td>
+                            <td>Comparecencia</td>
+                            <td>10</td>
+                            <td>3</td>
+                            <td>21/11/2026</td>
+                            <td>Registro de comparecencia relacionada con el expediente.</td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- JQUERY -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<!-- DATATABLES -->
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#legalEventsTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ entradas",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ eventos",
+                infoEmpty: "No hay eventos disponibles",
+                zeroRecords: "No se encontraron resultados",
+                paginate: {
+                    first: "Primero",
+                    last: "Último",
+                    next: "Siguiente",
+                    previous: "Anterior"
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abogados | Sistema Jurídico</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/lawyers.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Gestión de abogados</h1>
+                <p>Administración del equipo jurídico.</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="appointments-content">
+            <div class="page-title-section">
+                <div>
+                    <h2>Abogados registrados</h2>
+                    <p>Consulta y administra la información del equipo legal.</p>
+                </div>
+                <button type="button" class="btn-primary">
+                    <i class="fa-solid fa-plus"></i> Nuevo abogado
+                </button>
+            </div>
+
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="summary-info">
+                        <span>Total de abogados</span>
+                        <h3 th:text="${#lists.size(lawyers)}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <section class="table-section">
+                <div class="table-header">
+                    <h3>Listado de abogados</h3>
+                    <p>Información general del personal jurídico registrado.</p>
+                </div>
+
+                <div class="table-container" th:if="${!#lists.isEmpty(lawyers)}">
+                    <table id="lawyersTable">
+                        <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Especialidad</th>
+                            <th>Correo electrónico</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lawyer : ${lawyers}">
+                            <td class="lawyer-name">
+                                <strong th:text="${lawyer.names + ' ' + lawyer.lastname1 + (lawyer.lastname2 != null ? ' ' + lawyer.lastname2 : '')}"></strong>
+                            </td>
+                            <td th:text="${lawyer.specialty != null and !lawyer.specialty.isBlank() ? lawyer.specialty : 'No registrada'}"></td>
+                            <td th:text="${lawyer.email != null ? lawyer.email : 'No registrado'}"></td>
+                            <td th:text="${lawyer.phone != null ? lawyer.phone : 'No registrado'}"></td>
+                            <td>
+                                <span class="status-label" th:text="${statusNames[lawyer.idStatus] != null ? statusNames[lawyer.idStatus] : 'Sin status'}"></span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" class="btn-view" title="Consultar">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn-edit" title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(lawyers)}" class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-user-tie"></i></div>
+                    <h3>No hay abogados registrados</h3>
+                    <p>Los abogados registrados aparecerán en este listado.</p>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('#lawyersTable').length) {
+            $('#lawyersTable').DataTable({
+                pageLength: 10,
+                language: { url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json' }
+            });
+        }
+    });
+</script>
+</body>
+</html>

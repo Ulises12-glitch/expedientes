@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Proyectos | Sistema Jurídico</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}"> <!-- Tu nuevo CSS -->
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Módulo de Proyectos</h1>
+                <p>Administra los expedientes y su documentación.</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="appointments-content">
+            <div class="page-title-section">
+                <div>
+                    <h2>Listado de Proyectos</h2>
+                    <p>Haz clic en "Abrir" para ver los documentos del proyecto.</p>
+                </div>
+                <button type="button" class="btn-primary" onclick="abrirModalNuevoProyecto()">
+                    <i class="fa-solid fa-plus"></i> Nuevo Proyecto
+                </button>
+            </div>
+
+            <section class="table-section">
+                <div class="table-container">
+                    <table id="projectsTable" class="display">
+                        <thead>
+                        <tr>
+                            <th>Número de Proyecto</th>
+                            <th>Cliente</th>
+                            <th>Abogado</th>
+                            <th>Nombre del Proyecto (Asunto)</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="file : ${files}">
+                            <td><strong th:text="${file.numFile}"></strong></td>
+                            <td th:text="${clientNames[file.idClient] != null ? clientNames[file.idClient] : 'Sin cliente'}"></td>
+                            <td th:text="${lawyerNames[file.idLawyer] != null ? lawyerNames[file.idLawyer] : 'Sin abogado'}"></td>
+                            <td th:text="${file.typeMatter}"></td>
+                            <td>
+                                <span class="status-label" th:text="${statusNames[file.idStatus] != null ? statusNames[file.idStatus] : 'Sin status'}"></span>
+                            </td>
+                            <td>
+                                <a th:href="@{/projects/{id}(id=${file.idFile})}" class="btn-primary" style="padding: 8px 15px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-folder-open"></i> Abrir
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL PARA NUEVO PROYECTO -->
+<div id="modalNuevoProyecto" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Registrar Nuevo Proyecto</h3>
+            <button class="modal-close" onclick="cerrarModalNuevoProyecto()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formNuevoProyecto">
+                <div class="form-group">
+                    <label>Nombre del Proyecto (Tipo de Asunto)</label>
+                    <input type="text" id="newProjectName" required placeholder="Ej: Demanda Laboral de Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="newProjectDescription">
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Apertura</label>
+                    <input type="date" id="newProjectDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Cliente</label>
+                    <input type="text" id="newProjectClientName" required placeholder="Ej: Juan Pérez">
+                    <span class="info-text">Si el cliente es nuevo, se registrará automáticamente en el sistema.</span>
+                </div>
+                <div class="form-group">
+                    <label>Abogado Asignado</label>
+                    <select id="newProjectLawyer" required>
+                        <option value="">Seleccione un abogado...</option>
+                        <option th:each="lawyer : ${lawyers}"
+                                th:value="${lawyer.idLawyer}"
+                                th:text="${lawyer.names + ' ' + lawyer.lastname1}">
+                        </option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModalNuevoProyecto()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="guardarNuevoProyecto()">Guardar Proyecto</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('#projectsTable').length) {
+            $('#projectsTable').DataTable({
+                pageLength: 10,
+                language: { url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json' }
+            });
+        }
+    });
+
+    function abrirModalNuevoProyecto() {
+        document.getElementById('formNuevoProyecto').reset();
+        document.getElementById('modalNuevoProyecto').style.display = 'flex';
+    }
+
+    function cerrarModalNuevoProyecto() {
+        document.getElementById('modalNuevoProyecto').style.display = 'none';
+    }
+
+    function guardarNuevoProyecto() {
+        const clientName = document.getElementById('newProjectClientName').value.trim();
+        const lawyerId = parseInt(document.getElementById('newProjectLawyer').value);
+        const projectName = document.getElementById('newProjectName').value;
+        const projectDesc = document.getElementById('newProjectDescription').value;
+        const projectDate = document.getElementById('newProjectDate').value;
+
+        if (!clientName || !lawyerId || !projectName) {
+            alert("Por favor, llene todos los campos obligatorios.");
+            return;
+        }
+
+        const nuevoCliente = {
+            names: clientName,
+            lastname1: "",
+            lastname2: "",
+            email: "",
+            phone: "",
+            address: "",
+            idCompany: 1,
+            idStatus: 1
+        };
+
+        fetch('/api/clients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nuevoCliente)
+        })
+            .then(response => {
+                if (!response.ok) throw new Error("Error al crear el cliente");
+                return response.json();
+            })
+            .then(clienteCreado => {
+                const nuevoProyecto = {
+                    typeMatter: projectName,
+                    descripcion: projectDesc,
+                    openingDate: projectDate,
+                    idClient: clienteCreado.idClient,
+                    idLawyer: lawyerId,
+                    idStatus: 1
+                };
+
+                return fetch('/api/files', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nuevoProyecto)
+                });
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Cliente y Proyecto creados exitosamente!');
+                    location.reload();
+                } else {
+                    return response.json().then(error => alert('Error al crear el proyecto: ' + (error.error || 'Desconocido')));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al guardar. Verifica los datos.');
+            });
+
+        cerrarModalNuevoProyecto();
+    }
+</script>
+</body>
+</html>

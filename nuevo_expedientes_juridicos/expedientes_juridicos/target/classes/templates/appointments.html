@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Citas | Sistema Jurídico</title>
+
+    <!-- Estilos globales y del módulo -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}"> <!-- Importante para reusar tarjetas y botones -->
+    <link rel="stylesheet" th:href="@{/css/appointments.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+
+    <!-- Font Awesome (PARA LOS ICONOS) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- ENCABEZADO (Igual al Dashboard) -->
+        <header class="topbar">
+            <div>
+                <h1>Gestión de citas</h1>
+                <p>Organización y seguimiento de citas jurídicas.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                    <span th:if="${role == 'ROLE_ABOGADO'}">Abogado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO -->
+        <section class="appointments-content">
+
+            <!-- TITULO Y BOTON (Igual a Usuarios) -->
+            <div class="page-title-section">
+                <div>
+                    <h2>Citas registradas</h2>
+                    <p>Administra las reuniones y actividades programadas.</p>
+                </div>
+
+                <button class="btn-primary" type="button">
+                    <i class="fa-solid fa-plus"></i> Nueva cita
+                </button>
+            </div>
+
+            <!-- RESUMEN (Usando las tarjetas de Usuarios) -->
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(260px, 325px));">
+                <div class="summary-card">
+                    <div class="summary-icon blue">
+                        <i class="fa-regular fa-calendar"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Total de citas</span>
+                        <h3 th:text="${#lists.size(appointments)}">0</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon purple">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Actividades jurídicas</span>
+                        <h3 th:text="${#lists.size(appointments)}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA (Usando las clases de Usuarios) -->
+            <section class="table-section">
+
+                <div class="table-header">
+                    <h3>Listado de citas</h3>
+                    <p>Información general de las citas registradas.</p>
+                </div>
+
+                <!-- TABLA CON REGISTROS -->
+                <div class="table-container" th:if="${!#lists.isEmpty(appointments)}">
+                    <table id="appointmentsTable">
+                        <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Tipo de cita</th>
+                            <th>Expediente</th>
+                            <th>Abogado</th>
+                            <th>Fecha de inicio</th>
+                            <th>Fecha de finalización</th>
+                            <th>Ubicación</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="appointment : ${appointments}">
+                            <td class="appointment-title">
+                                <strong th:text="${appointment.title}">Título</strong>
+                            </td>
+                            <td><span th:text="${appointment.eventType}">Tipo</span></td>
+                            <td><span th:text="${appointment.idFile}">Expediente</span></td>
+                            <td><span th:text="${appointment.idLawyer}">Abogado</span></td>
+                            <td>
+                                <span th:text="${appointment.startDate != null ? #temporals.format(appointment.startDate, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${appointment.endDate != null ? #temporals.format(appointment.endDate, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${appointment.location != null and !appointment.location.isBlank() ? appointment.location : 'No especificada'}"></span>
+                            </td>
+                            <td>
+                                <!-- Botones con íconos iguales a Usuarios -->
+                                <button class="btn-view" title="Consultar">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="btn-edit" title="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ESTADO VACIO -->
+                <div class="empty-state" th:if="${#lists.isEmpty(appointments)}">
+                    <div class="empty-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+                    <h3>No hay citas registradas</h3>
+                    <p>Las citas registradas aparecerán en este listado.</p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- LIBRERIAS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+
+<!-- DATATABLES -->
+<script th:inline="none">
+    $(document).ready(function () {
+        if ($('#appointmentsTable').length) {
+            $('#appointmentsTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                responsive: true,
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json'
+                },
+                order: [[4, 'asc']]
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

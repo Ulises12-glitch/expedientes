@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedientes | Sistema Jurídico</title>
+
+    <!-- CSS DEL SISTEMA -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/file.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <!-- DATATABLES CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Gestión de expedientes</h1>
+                <p>Consulta y administra los expedientes jurídicos.</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                    <span th:if="${role == 'ROLE_ABOGADO'}">Abogado</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="appointments-content">
+
+            <div class="page-title-section">
+                <div>
+                    <h2 th:if="${role == 'ROLE_ADMIN'}">Expedientes registrados</h2>
+                    <h2 th:if="${role == 'ROLE_ABOGADO'}">Mis expedientes</h2>
+                    <p>Consulta y administra la información de los expedientes.</p>
+                </div>
+                <button type="button" class="btn-primary" onclick="abrirModalNuevo()">
+                    <i class="fa-solid fa-plus"></i> Nuevo expediente
+                </button>
+            </div>
+
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+                    <div class="summary-info">
+                        <span>Total de expedientes</span>
+                        <h3 th:text="${#lists.size(files)}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <section class="table-section">
+                <div class="table-header">
+                    <h3>Listado de expedientes</h3>
+                    <p>Registro y seguimiento de asuntos jurídicos.</p>
+                </div>
+
+                <div class="table-container">
+                    <table id="filesTable">
+                        <thead>
+                        <tr>
+                            <th>Número de expediente</th>
+                            <th>Tipo de asunto</th>
+                            <th>Fecha de apertura</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="file : ${files}">
+                            <td>
+                                <strong class="file-number" th:text="${file.numFile}"></strong>
+                            </td>
+                            <td>
+                                <span class="matter-label" th:text="${file.typeMatter}"></span>
+                            </td>
+                            <td th:text="${file.openingDate}"></td>
+                            <td>
+                                <span class="status-label" th:text="${statusNames[file.idStatus] != null ? statusNames[file.idStatus] : 'Sin status'}"></span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" class="btn-view" title="Consultar"
+                                            th:data-idfile="${file.idFile}"
+                                            th:data-numfile="${file.numFile}"
+                                            th:data-matter="${file.typeMatter}"
+                                            th:data-statusid="${file.idStatus}"
+                                            onclick="verExpediente(this)">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn-edit" title="Editar"
+                                            th:data-idfile="${file.idFile}"
+                                            th:data-numfile="${file.numFile}"
+                                            th:data-matter="${file.typeMatter}"
+                                            th:data-statusid="${file.idStatus}"
+                                            onclick="editarExpediente(this)">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(files)}" class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3>No hay expedientes registrados</h3>
+                    <p>Aún no existen expedientes disponibles.</p>
+                    <button type="button" class="btn-primary" style="margin-top: 15px;" onclick="abrirModalNuevo()">
+                        <i class="fa-solid fa-plus"></i> Nuevo expediente
+                    </button>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL PARA VER Y EDITAR -->
+<div id="modalExpediente" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Detalles del expediente</h3>
+            <button class="modal-close" onclick="cerrarModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formExpediente">
+                <input type="hidden" id="inputIdFile">
+
+                <div class="form-group">
+                    <label>Número de expediente</label>
+                    <input type="text" id="inputNumFile" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Asunto</label>
+                    <input type="text" id="inputMatter">
+                </div>
+
+                <!-- ESTADO COMO SELECT -->
+                <div class="form-group" id="groupStatus">
+                    <label>Estado</label>
+                    <select id="inputStatusId">
+                        <option th:each="status : ${statusList}"
+                                th:value="${status.idStatus}"
+                                th:text="${status.status}">
+                        </option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModal()">Cerrar</button>
+            <button type="button" class="btn-primary" id="btnGuardar" style="display: none;" onclick="guardarCambios()">
+                Guardar cambios
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL PARA NUEVO EXPEDIENTE -->
+<!-- ========================================== -->
+<div id="modalNuevoExpediente" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Registrar Nuevo Expediente</h3>
+            <button class="modal-close" onclick="cerrarModalNuevo()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formNuevoExpediente">
+
+                <div class="form-group">
+                    <label>Tipo de Asunto</label>
+                    <input type="text" id="newMatter" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="newDescripcion">
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Apertura</label>
+                    <input type="date" id="newDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <select id="newClient" required>
+                        <option value="">Seleccione un cliente...</option>
+                        <option th:each="client : ${clients}"
+                                th:value="${client.idClient}"
+                                th:text="${client.names + ' ' + client.lastname1}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Abogado Asignado</label>
+                    <select id="newLawyer" required>
+                        <option value="">Seleccione un abogado...</option>
+                        <option th:each="lawyer : ${lawyers}"
+                                th:value="${lawyer.idLawyer}"
+                                th:text="${lawyer.names + ' ' + lawyer.lastname1}">
+                        </option>
+                    </select>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModalNuevo()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="guardarNuevoExpediente()">Guardar Expediente</button>
+        </div>
+    </div>
+</div>
+
+<!-- JQUERY -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        if ($('#filesTable').length) {
+            $('#filesTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                ordering: true,
+                searching: true,
+                responsive: true,
+                language: {
+                    emptyTable: "No hay expedientes disponibles",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ expedientes",
+                    infoEmpty: "Mostrando 0 expedientes",
+                    infoFiltered: "(filtrado de _MAX_ expedientes en total)",
+                    lengthMenu: "Mostrar _MENU_ expedientes",
+                    loadingRecords: "Cargando...",
+                    processing: "Procesando...",
+                    search: "Buscar:",
+                    zeroRecords: "No se encontraron expedientes",
+                    paginate: { first: "Primero", last: "Último", next: "Siguiente", previous: "Anterior" }
+                }
+            });
+        }
+    });
+
+    // LÓGICA PARA VER Y EDITAR
+    function verExpediente(btn) {
+        document.getElementById('inputIdFile').value = btn.getAttribute('data-idfile');
+        document.getElementById('inputNumFile').value = btn.getAttribute('data-numfile');
+        document.getElementById('inputMatter').value = btn.getAttribute('data-matter');
+
+        // Seleccionar el estado correcto en el select
+        const statusId = btn.getAttribute('data-statusid');
+        if(statusId) {
+            document.getElementById('inputStatusId').value = statusId;
+        }
+
+        document.getElementById('inputMatter').setAttribute('readonly', true);
+        document.getElementById('inputStatusId').setAttribute('disabled', true);
+
+        document.getElementById('modalTitle').innerText = 'Consultar Expediente';
+        document.getElementById('btnGuardar').style.display = 'none';
+        document.getElementById('groupStatus').style.display = 'block';
+        document.getElementById('modalExpediente').style.display = 'flex';
+    }
+
+    function editarExpediente(btn) {
+        document.getElementById('inputIdFile').value = btn.getAttribute('data-idfile');
+        document.getElementById('inputNumFile').value = btn.getAttribute('data-numfile');
+        document.getElementById('inputMatter').value = btn.getAttribute('data-matter');
+
+        // Seleccionar el estado actual
+        const statusId = btn.getAttribute('data-statusid');
+        if(statusId) {
+            document.getElementById('inputStatusId').value = statusId;
+        }
+
+        document.getElementById('inputMatter').removeAttribute('readonly');
+        document.getElementById('inputStatusId').removeAttribute('disabled');
+
+        document.getElementById('modalTitle').innerText = 'Editar Expediente';
+        document.getElementById('btnGuardar').style.display = 'inline-block';
+        document.getElementById('groupStatus').style.display = 'block';
+        document.getElementById('modalExpediente').style.display = 'flex';
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalExpediente').style.display = 'none';
+    }
+
+    // GUARDAR CAMBIOS (PUT) - Ahora también envía el estado
+    function guardarCambios() {
+        const idFile = document.getElementById('inputIdFile').value;
+        const nuevaMateria = document.getElementById('inputMatter').value;
+        const nuevoStatusId = parseInt(document.getElementById('inputStatusId').value);
+
+        const data = {
+            typeMatter: nuevaMateria,
+            idStatus: nuevoStatusId
+        };
+
+        fetch('/api/files/' + idFile, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Expediente actualizado exitosamente!');
+                    location.reload();
+                } else {
+                    return response.json().then(error => {
+                        alert('Error al actualizar: ' + (error.error || 'Desconocido'));
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al actualizar el expediente.');
+            });
+
+        cerrarModal();
+    }
+
+    // LÓGICA PARA NUEVO EXPEDIENTE
+    function abrirModalNuevo() {
+        document.getElementById('newMatter').value = '';
+        document.getElementById('newDescripcion').value = '';
+        document.getElementById('newDate').value = '';
+        document.getElementById('newClient').value = '';
+        document.getElementById('newLawyer').value = '';
+        document.getElementById('modalNuevoExpediente').style.display = 'flex';
+    }
+
+    function cerrarModalNuevo() {
+        document.getElementById('modalNuevoExpediente').style.display = 'none';
+    }
+
+    function guardarNuevoExpediente() {
+        const nuevoExpediente = {
+            typeMatter: document.getElementById('newMatter').value,
+            descripcion: document.getElementById('newDescripcion').value,
+            openingDate: document.getElementById('newDate').value,
+            idClient: parseInt(document.getElementById('newClient').value),
+            idLawyer: parseInt(document.getElementById('newLawyer').value),
+            idStatus: 1 // Asumimos que 1 es "activo" en tu base de datos
+        };
+
+        if (!nuevoExpediente.idClient || !nuevoExpediente.idLawyer) {
+            alert("Por favor, seleccione un cliente y un abogado.");
+            return;
+        }
+
+        fetch('/api/files', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nuevoExpediente)
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Expediente creado exitosamente!');
+                    location.reload();
+                } else {
+                    return response.json().then(error => {
+                        alert('Error al crear el expediente: ' + (error.error || 'Desconocido'));
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ocurrió un error al guardar el expediente.');
+            });
+
+        cerrarModalNuevo();
+    }
+</script>
+
+</body>
+</html>

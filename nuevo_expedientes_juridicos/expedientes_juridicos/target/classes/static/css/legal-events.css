@@ -1,0 +1,74 @@
+/* ==============================
+   CONTENIDO DE EVENTOS LEGALES
+============================== */
+
+/* ==============================
+   TABLA DE EVENTOS
+============================== */
+
+#legalEventsTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+#legalEventsTable thead th {
+    background: #f8fafc;
+    color: #425675;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 17px 12px;
+    border-bottom: 1px solid #dce5ef;
+    white-space: nowrap;
+}
+
+#legalEventsTable tbody td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 14px;
+    color: #64748b;
+    vertical-align: middle;
+}
+
+#legalEventsTable tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Título del evento en negrita */
+#legalEventsTable tbody td:first-child strong {
+    color: #172b46;
+    font-weight: 600;
+}
+
+/* ==============================
+   ACCIONES (Botones Ver / Editar)
+============================== */
+
+.table-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Los estilos de .btn-view y .btn-edit ya están en users.css */
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 900px) {
+    .table-container {
+        padding: 20px;
+    }
+
+    .table-header {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .table-container {
+        padding: 15px;
+    }
+}

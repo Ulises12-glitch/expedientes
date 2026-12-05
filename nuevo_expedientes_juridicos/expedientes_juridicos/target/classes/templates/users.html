@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Usuarios | Sistema Jurídico</title>
+
+    <!-- Estilos de la página y del sidebar -->
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <!-- DataTables -->
+    <link rel="stylesheet"
+          href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{sidebar :: sidebar('ROLE_ADMIN')}"></aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="page-header">
+            <div>
+                <h1>Gestión de usuarios</h1>
+                <p>Administración, control y seguimiento de los usuarios del sistema.</p>
+            </div>
+
+            <div class="user-info">
+                <i class="fa-solid fa-user-shield"></i>
+                Administrador
+            </div>
+        </header>
+
+        <!-- PAGE TITLE -->
+        <section class="page-title-section">
+            <div>
+                <h2>Usuarios</h2>
+                <p>Administra los usuarios que tienen acceso al sistema jurídico.</p>
+            </div>
+
+            <button class="btn-primary" type="button">
+                <i class="fa-solid fa-plus"></i>
+                Nuevo usuario
+            </button>
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary-container">
+
+            <div class="summary-card">
+                <div class="summary-icon blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div class="summary-info">
+                    <span>Total de usuarios</span>
+                    <h3>10</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon green">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+
+                <div class="summary-info">
+                    <span>Usuarios activos</span>
+                    <h3>8</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon purple">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="summary-info">
+                    <span>Administradores</span>
+                    <h3>2</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon orange">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+
+                <div class="summary-info">
+                    <span>Abogados</span>
+                    <h3>5</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TABLE SECTION -->
+        <section class="table-section">
+
+            <div class="table-header">
+                <h3>Listado de usuarios</h3>
+                <p>Consulta la información general de los usuarios registrados.</p>
+            </div>
+
+            <div class="table-container">
+
+                <table id="usersTable">
+
+                    <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo electrónico</th>
+                        <th>Rol</th>
+                        <th>Fecha de registro</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar blue-avatar">MG</div>
+                                <div class="user-details">
+                                    <strong>María González</strong>
+                                    <span>USR-001</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>maria.gonzalez@juridico.com</td>
+                        <td><span class="role-badge admin">Administrador</span></td>
+                        <td>01/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar purple-avatar">CR</div>
+                                <div class="user-details">
+                                    <strong>Carlos Ramírez</strong>
+                                    <span>USR-002</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>carlos.ramirez@juridico.com</td>
+                        <td><span class="role-badge lawyer">Abogado</span></td>
+                        <td>05/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar orange-avatar">LP</div>
+                                <div class="user-details">
+                                    <strong>Laura Pérez</strong>
+                                    <span>USR-003</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>laura.perez@juridico.com</td>
+                        <td><span class="role-badge assistant">Asistente jurídico</span></td>
+                        <td>07/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar green-avatar">AR</div>
+                                <div class="user-details">
+                                    <strong>Andrés Rodríguez</strong>
+                                    <span>USR-004</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>andres.rodriguez@juridico.com</td>
+                        <td><span class="role-badge lawyer">Abogado</span></td>
+                        <td>10/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar blue-avatar">SM</div>
+                                <div class="user-details">
+                                    <strong>Sofía Martínez</strong>
+                                    <span>USR-005</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>sofia.martinez@juridico.com</td>
+                        <td><span class="role-badge assistant">Asistente jurídico</span></td>
+                        <td>12/10/2026</td>
+                        <td><span class="status-badge inactive">Inactivo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar purple-avatar">JM</div>
+                                <div class="user-details">
+                                    <strong>José Morales</strong>
+                                    <span>USR-006</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>jose.morales@juridico.com</td>
+                        <td><span class="role-badge lawyer">Abogado</span></td>
+                        <td>15/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar orange-avatar">EV</div>
+                                <div class="user-details">
+                                    <strong>Elena Vargas</strong>
+                                    <span>USR-007</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>elena.vargas@juridico.com</td>
+                        <td><span class="role-badge lawyer">Abogado</span></td>
+                        <td>18/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar green-avatar">DT</div>
+                                <div class="user-details">
+                                    <strong>Daniel Torres</strong>
+                                    <span>USR-008</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>daniel.torres@juridico.com</td>
+                        <td><span class="role-badge assistant">Asistente jurídico</span></td>
+                        <td>20/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar blue-avatar">RC</div>
+                                <div class="user-details">
+                                    <strong>Roberto Castillo</strong>
+                                    <span>USR-009</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>roberto.castillo@juridico.com</td>
+                        <td><span class="role-badge lawyer">Abogado</span></td>
+                        <td>23/10/2026</td>
+                        <td><span class="status-badge inactive">Inactivo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar purple-avatar">IF</div>
+                                <div class="user-details">
+                                    <strong>Isabel Fernández</strong>
+                                    <span>USR-010</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>isabel.fernandez@juridico.com</td>
+                        <td><span class="role-badge admin">Administrador</span></td>
+                        <td>25/10/2026</td>
+                        <td><span class="status-badge active">Activo</span></td>
+                        <td>
+                            <button class="btn-view" title="Consultar">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="btn-edit" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $('#usersTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ entradas",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
+                infoEmpty: "No hay usuarios disponibles",
+                zeroRecords: "No se encontraron resultados",
+                emptyTable: "No hay usuarios registrados",
+
+                paginate: {
+                    first: "Primero",
+                    last: "Último",
+                    next: "Siguiente",
+                    previous: "Anterior"
+                }
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>

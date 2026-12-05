@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tareas | Sistema Jurídico</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/tasks.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{sidebar :: sidebar('ROLE_ADMIN')}"></aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER / TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1>Gestión de tareas</h1>
+                <p>Organización, asignación y seguimiento de actividades jurídicas.</p>
+            </div>
+
+            <div class="user-info">
+                <!-- LÍNEA CORREGIDA: Valida si username es nulo -->
+                <div class="user-avatar" th:text="${username != null ? #strings.substring(username,0,1).toUpperCase() : 'U'}">U</div>
+                <div>
+                    <!-- LÍNEA CORREGIDA: Valida si username es nulo -->
+                    <strong th:text="${username != null ? username : 'Usuario'}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                    <span th:if="${role == 'ROLE_ABOGADO'}">Abogado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO -->
+        <section class="appointments-content">
+
+            <!-- PAGE TITLE -->
+            <div class="page-title-section">
+                <div>
+                    <h2>Tareas</h2>
+                    <p>Administra las actividades y responsabilidades de los expedientes.</p>
+                </div>
+
+                <button class="btn-primary" type="button">
+                    <i class="fa-solid fa-plus"></i> Nueva tarea
+                </button>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="summary-container">
+                <div class="summary-card">
+                    <div class="summary-icon blue">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Total de tareas</span>
+                        <h3>10</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Pendientes</span>
+                        <h3>3</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon purple">
+                        <i class="fa-solid fa-spinner"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>En progreso</span>
+                        <h3>4</h3>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Completadas</span>
+                        <h3>3</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA -->
+            <section class="table-section">
+
+                <div class="table-header">
+                    <h3>Listado de tareas</h3>
+                    <p>Consulta y seguimiento de las actividades asignadas a los expedientes jurídicos.</p>
+                </div>
+
+                <div class="table-container">
+                    <table id="tasksTable">
+                        <thead>
+                        <tr>
+                            <th>Tarea</th>
+                            <th>Expediente</th>
+                            <th>Responsable</th>
+                            <th>Asignado por</th>
+                            <th>Fecha límite</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><span class="task-title">Preparar contestación de demanda</span></td>
+                            <td>EXP-2026-001</td>
+                            <td>María López</td>
+                            <td>Administrador</td>
+                            <td>25/11/2026</td>
+                            <td><span class="priority high">Alta</span></td>
+                            <td><span class="status pending">Pendiente</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Revisar documentación del cliente</span></td>
+                            <td>EXP-2026-002</td>
+                            <td>Carlos Méndez</td>
+                            <td>Administrador</td>
+                            <td>27/11/2026</td>
+                            <td><span class="priority medium">Media</span></td>
+                            <td><span class="status progress">En progreso</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Solicitar copias certificadas</span></td>
+                            <td>EXP-2026-003</td>
+                            <td>Ana Rodríguez</td>
+                            <td>Administrador</td>
+                            <td>29/11/2026</td>
+                            <td><span class="priority high">Alta</span></td>
+                            <td><span class="status pending">Pendiente</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Elaborar contrato de prestación de servicios</span></td>
+                            <td>EXP-2026-004</td>
+                            <td>Roberto Sánchez</td>
+                            <td>Administrador</td>
+                            <td>30/11/2026</td>
+                            <td><span class="priority medium">Media</span></td>
+                            <td><span class="status progress">En progreso</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Preparar pruebas documentales</span></td>
+                            <td>EXP-2026-005</td>
+                            <td>María López</td>
+                            <td>Administrador</td>
+                            <td>02/12/2026</td>
+                            <td><span class="priority high">Alta</span></td>
+                            <td><span class="status progress">En progreso</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Actualizar información del expediente</span></td>
+                            <td>EXP-2026-006</td>
+                            <td>Ana Rodríguez</td>
+                            <td>Administrador</td>
+                            <td>03/12/2026</td>
+                            <td><span class="priority low">Baja</span></td>
+                            <td><span class="status completed">Completada</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Revisar resolución judicial</span></td>
+                            <td>EXP-2026-007</td>
+                            <td>Carlos Méndez</td>
+                            <td>Administrador</td>
+                            <td>04/12/2026</td>
+                            <td><span class="priority high">Alta</span></td>
+                            <td><span class="status progress">En progreso</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Organizar documentación probatoria</span></td>
+                            <td>EXP-2026-008</td>
+                            <td>Roberto Sánchez</td>
+                            <td>Administrador</td>
+                            <td>05/12/2026</td>
+                            <td><span class="priority medium">Media</span></td>
+                            <td><span class="status completed">Completada</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Dar seguimiento a notificación judicial</span></td>
+                            <td>EXP-2026-009</td>
+                            <td>María López</td>
+                            <td>Administrador</td>
+                            <td>06/12/2026</td>
+                            <td><span class="priority medium">Media</span></td>
+                            <td><span class="status pending">Pendiente</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="task-title">Concluir revisión del convenio</span></td>
+                            <td>EXP-2026-010</td>
+                            <td>Ana Rodríguez</td>
+                            <td>Administrador</td>
+                            <td>08/12/2026</td>
+                            <td><span class="priority low">Baja</span></td>
+                            <td><span class="status completed">Completada</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" type="button" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" type="button" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        if ($('#tasksTable').length) {
+            $('#tasksTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                ordering: true,
+                responsive: true,
+                language: {
+                    // ESTA ES LA LÍNEA MÁGICA
+                    url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json'
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
