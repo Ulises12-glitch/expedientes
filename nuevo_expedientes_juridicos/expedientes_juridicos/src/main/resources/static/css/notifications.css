@@ -1,0 +1,49 @@
+/* ==============================
+   TABLA DE NOTIFICACIONES
+============================== */
+
+#notificationsTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+#notificationsTable thead th {
+    background: #f8fafc;
+    color: #425675;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 17px 12px;
+    border-bottom: 1px solid #dce5ef;
+    white-space: nowrap;
+}
+
+#notificationsTable tbody td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 14px;
+    color: #64748b;
+    vertical-align: middle;
+}
+
+#notificationsTable tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Estado (si decides usarlo después) */
+.status-label {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #edf4ff;
+    color: #29459b;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.table-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}

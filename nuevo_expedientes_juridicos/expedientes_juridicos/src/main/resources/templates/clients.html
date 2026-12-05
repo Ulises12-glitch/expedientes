@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes | Sistema Jurídico</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/clients.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Gestión de clientes</h1>
+                <p>Administración y seguimiento de clientes jurídicos.</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="appointments-content">
+            <div class="page-title-section">
+                <div>
+                    <h2>Clientes registrados</h2>
+                    <p>Consulta y administra la información de los clientes.</p>
+                </div>
+                <button type="button" class="btn-primary" onclick="abrirModalNuevoCliente()">
+                    <i class="fa-solid fa-plus"></i> Nuevo cliente
+                </button>
+            </div>
+
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue"><i class="fa-solid fa-users"></i></div>
+                    <div class="summary-info">
+                        <span>Total de clientes</span>
+                        <h3 th:text="${#lists.size(clients)}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <section class="table-section">
+                <div class="table-header">
+                    <h3>Listado de clientes</h3>
+                    <p>Información general de los clientes registrados.</p>
+                </div>
+
+                <div class="table-container" th:if="${!#lists.isEmpty(clients)}">
+                    <table id="clientsTable">
+                        <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Correo electrónico</th>
+                            <th>Teléfono</th>
+                            <th>Dirección</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="client : ${clients}">
+                            <td class="client-name">
+                                <strong th:text="${client.names + ' ' + client.lastname1 + (client.lastname2 != null ? ' ' + client.lastname2 : '')}"></strong>
+                            </td>
+                            <td th:text="${client.email != null ? client.email : 'No registrado'}"></td>
+                            <td th:text="${client.phone != null ? client.phone : 'No registrado'}"></td>
+                            <td th:text="${client.address != null ? client.address : 'No registrada'}"></td>
+                            <td>
+                                <span class="status-label" th:text="${statusNames[client.idStatus] != null ? statusNames[client.idStatus] : 'Sin status'}"></span>
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" class="btn-view" title="Consultar"
+                                            th:data-idclient="${client.idClient}"
+                                            th:data-names="${client.names}"
+                                            th:data-lastname1="${client.lastname1}"
+                                            th:data-lastname2="${client.lastname2}"
+                                            th:data-email="${client.email}"
+                                            th:data-phone="${client.phone}"
+                                            th:data-address="${client.address}"
+                                            onclick="verCliente(this)">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn-edit" title="Editar"
+                                            th:data-idclient="${client.idClient}"
+                                            th:data-names="${client.names}"
+                                            th:data-lastname1="${client.lastname1}"
+                                            th:data-lastname2="${client.lastname2}"
+                                            th:data-email="${client.email}"
+                                            th:data-phone="${client.phone}"
+                                            th:data-address="${client.address}"
+                                            onclick="editarCliente(this)">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(clients)}" class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-users"></i></div>
+                    <h3>No hay clientes registrados</h3>
+                    <p>Aún no existen clientes disponibles.</p>
+                    <button type="button" class="btn-primary" style="margin-top: 15px;" onclick="abrirModalNuevoCliente()">
+                        <i class="fa-solid fa-plus"></i> Nuevo cliente
+                    </button>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL VER/EDITAR CLIENTE -->
+<div id="modalCliente" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitleCliente">Detalles del cliente</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalCliente()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formCliente">
+                <input type="hidden" id="inputIdClient">
+                <div class="form-group"><label>Nombre(s)</label><input type="text" id="inputNames"></div>
+                <div class="form-group"><label>Primer apellido</label><input type="text" id="inputLastname1"></div>
+                <div class="form-group"><label>Segundo apellido</label><input type="text" id="inputLastname2"></div>
+                <div class="form-group"><label>Correo electrónico</label><input type="email" id="inputEmail"></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="inputPhone"></div>
+                <div class="form-group"><label>Dirección</label><input type="text" id="inputAddress"></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModalCliente()">Cerrar</button>
+            <button type="button" class="btn-primary" id="btnGuardarCliente" style="display: none;" onclick="guardarCambiosCliente()">Guardar cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NUEVO CLIENTE -->
+<div id="modalNuevoCliente" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Registrar nuevo cliente</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalNuevoCliente()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formNuevoCliente">
+                <div class="form-group"><label>Empresa</label><select id="nuevoIdCompany" required><option value="">Cargando...</option></select></div>
+                <div class="form-group"><label>Nombre(s)</label><input type="text" id="nuevoNames" required></div>
+                <div class="form-group"><label>Primer apellido</label><input type="text" id="nuevoLastname1" required></div>
+                <div class="form-group"><label>Segundo apellido</label><input type="text" id="nuevoLastname2"></div>
+                <div class="form-group"><label>Correo electrónico</label><input type="email" id="nuevoEmail" required></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="nuevoPhone"></div>
+                <div class="form-group"><label>Dirección</label><input type="text" id="nuevoAddress"></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModalNuevoCliente()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="registrarNuevoCliente()">Registrar cliente</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('#clientsTable').length) {
+            $('#clientsTable').DataTable({
+                pageLength: 10,
+                language: { url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json' }
+            });
+        }
+    });
+
+    function cargarDatosCliente(btn) {
+        document.getElementById('inputIdClient').value = btn.getAttribute('data-idclient');
+        document.getElementById('inputNames').value = btn.getAttribute('data-names') || '';
+        document.getElementById('inputLastname1').value = btn.getAttribute('data-lastname1') || '';
+        document.getElementById('inputLastname2').value = btn.getAttribute('data-lastname2') || '';
+        document.getElementById('inputEmail').value = btn.getAttribute('data-email') || '';
+        document.getElementById('inputPhone').value = btn.getAttribute('data-phone') || '';
+        document.getElementById('inputAddress').value = btn.getAttribute('data-address') || '';
+    }
+
+    function verCliente(btn) {
+        cargarDatosCliente(btn);
+        document.querySelectorAll('#formCliente input').forEach(input => input.readOnly = true);
+        document.getElementById('modalTitleCliente').innerText = 'Consultar Cliente';
+        document.getElementById('btnGuardarCliente').style.display = 'none';
+        document.getElementById('modalCliente').style.display = 'flex';
+    }
+
+    function editarCliente(btn) {
+        cargarDatosCliente(btn);
+        document.querySelectorAll('#formCliente input').forEach(input => input.readOnly = false);
+        document.getElementById('modalTitleCliente').innerText = 'Editar Cliente';
+        document.getElementById('btnGuardarCliente').style.display = 'inline-block';
+        document.getElementById('modalCliente').style.display = 'flex';
+    }
+
+    function cerrarModalCliente() { document.getElementById('modalCliente').style.display = 'none'; }
+
+    function guardarCambiosCliente() {
+        const idClient = document.getElementById('inputIdClient').value;
+        const data = {
+            names: document.getElementById('inputNames').value.trim(),
+            lastname1: document.getElementById('inputLastname1').value.trim(),
+            lastname2: document.getElementById('inputLastname2').value.trim(),
+            email: document.getElementById('inputEmail').value.trim(),
+            phone: document.getElementById('inputPhone').value.trim(),
+            address: document.getElementById('inputAddress').value.trim()
+        };
+
+        fetch('/api/clients/' + idClient, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Cliente actualizado!');
+                    location.reload();
+                } else {
+                    return response.json().then(error => alert('Error: ' + (error.error || 'Desconocido')));
+                }
+            })
+            .catch(error => alert('Error al actualizar'));
+    }
+
+    async function abrirModalNuevoCliente() {
+        document.getElementById('formNuevoCliente').reset();
+        document.getElementById('modalNuevoCliente').style.display = 'flex';
+        await cargarEmpresas();
+    }
+
+    async function cargarEmpresas() {
+        const select = document.getElementById('nuevoIdCompany');
+        select.innerHTML = '<option value="">Cargando...</option>';
+        try {
+            const response = await fetch('/api/companies');
+            if (!response.ok) throw new Error('Error al cargar');
+            const companies = await response.json();
+            select.innerHTML = '<option value="">Seleccionar empresa</option>';
+            companies.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.idCompany;
+                option.textContent = c.name;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            select.innerHTML = '<option value="">Error al cargar</option>';
+        }
+    }
+
+    function cerrarModalNuevoCliente() { document.getElementById('modalNuevoCliente').style.display = 'none'; }
+
+    async function registrarNuevoCliente() {
+        const data = {
+            idCompany: Number(document.getElementById('nuevoIdCompany').value),
+            names: document.getElementById('nuevoNames').value.trim(),
+            lastname1: document.getElementById('nuevoLastname1').value.trim(),
+            lastname2: document.getElementById('nuevoLastname2').value.trim(),
+            email: document.getElementById('nuevoEmail').value.trim(),
+            phone: document.getElementById('nuevoPhone').value.trim(),
+            address: document.getElementById('nuevoAddress').value.trim()
+        };
+
+        if (!data.idCompany || !data.names || !data.lastname1 || !data.email) {
+            alert('Llene los campos obligatorios.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/clients', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (response.ok) {
+                alert('¡Cliente registrado!');
+                location.reload();
+            } else {
+                const errorData = await response.json();
+                alert('Error: ' + (errorData.error || 'Desconocido'));
+            }
+        } catch (error) {
+            alert('Error al registrar');
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+
+spring:
+  flyway:
+    enabled: false
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/expedientes_juridicos
+    username: expedientes_app
+    password: 1234
+    driver-class-name: org.postgresql.Driver
+
+  main:
+    banner-mode: "off"
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+logging:
+  level:
+    root: INFO
+    com.zaxxer.hikari: INFO
+    org.hibernate.SQL: DEBUG

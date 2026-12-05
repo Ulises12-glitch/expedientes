@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Proyecto | Sistema Jurídico</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Proyecto: <span th:text="${file.numFile}"></span></h1>
+                <p>Cliente: <span th:text="${clientName}"></span></p>
+            </div>
+            <a th:href="@{/projects}" class="btn-secondary" style="padding: 10px 20px; text-decoration: none;">Volver a Proyectos</a>
+        </header>
+
+        <section class="appointments-content">
+            <div class="summary-container" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 25px; align-items: end;">
+                <div class="summary-card" style="min-height: auto; padding: 15px;">
+                    <div class="summary-info" style="width: 100%;">
+                        <span>Estado del Proyecto</span>
+                        <select id="selectStatus" class="form-control" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #dbe5f3; margin-top: 5px;">
+                            <option th:each="status : ${statusList}" th:value="${status.idStatus}" th:text="${status.status}" th:selected="${status.idStatus == file.idStatus}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="summary-card" style="min-height: auto; padding: 15px;">
+                    <div class="summary-info" style="width: 100%;">
+                        <span>Abogado Asignado</span>
+                        <select id="selectLawyer" class="form-control" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #dbe5f3; margin-top: 5px;">
+                            <option th:each="lawyer : ${lawyers}" th:value="${lawyer.idLawyer}" th:text="${lawyer.names + ' ' + lawyer.lastname1}" th:selected="${lawyer.idLawyer == file.idLawyer}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-primary" onclick="guardarCambiosRapidos()" style="width: 100%; padding: 12px; margin-top: 20px;">
+                        <i class="fa-solid fa-save"></i> Guardar Cambios
+                    </button>
+                </div>
+            </div>
+
+            <section class="table-section">
+                <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3>Documentos del Proyecto</h3>
+                        <p>Archivos y contratos asociados a este expediente.</p>
+                    </div>
+                    <button class="btn-primary" onclick="abrirModalSubir()">
+                        <i class="fa-solid fa-upload"></i> Subir Documento
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table id="documentsTable" class="display">
+                        <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="doc : ${documents}">
+                            <td><strong th:text="${doc.name}"></strong></td>
+                            <td th:text="${doc.documentType}"></td>
+                            <td th:text="${doc.descripcion}"></td>
+                            <td th:text="${#temporals.format(doc.uploadedAt, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <!-- BOTÓN VER -->
+                                    <button class="btn-view" title="Ver" th:onclick="'verDocumento(' + ${doc.idDocument} + ')'">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <!-- BOTÓN DESCARGAR -->
+                                    <button class="btn-view" title="Descargar" th:onclick="'descargarDocumento(' + ${doc.idDocument} + ')'">
+                                        <i class="fa-solid fa-download"></i>
+                                    </button>
+                                    <!-- BOTÓN ELIMINAR -->
+                                    <button class="btn-edit" title="Eliminar" th:onclick="'eliminarDocumento(' + ${doc.idDocument} + ')'" style="color: #dc2626; border-color: #fecaca;">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(documents)}" class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-file"></i></div>
+                    <h3>No hay documentos subidos</h3>
+                    <p>Sube el primer documento de este proyecto.</p>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL SUBIR DOCUMENTO -->
+<div id="modalSubir" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Subir Documento al Proyecto</h3>
+            <button class="modal-close" onclick="cerrarModalSubir()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formSubirDocumento">
+                <input type="hidden" id="inputIdFile" th:value="${file.idFile}">
+                <div class="form-group">
+                    <label>Nombre del Documento</label>
+                    <input type="text" id="docName" required placeholder="Ej: Contrato de confidencialidad">
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Documento</label>
+                    <select id="docType">
+                        <option value="Contrato">Contrato</option>
+                        <option value="Demanda">Demanda</option>
+                        <option value="Prueba">Prueba</option>
+                        <option value="Escrito">Escrito</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="docDesc" placeholder="Breve descripción">
+                </div>
+                <div class="form-group">
+                    <label>Seleccionar Archivo</label>
+                    <input type="file" id="archivoFisico" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="cerrarModalSubir()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="subirDocumentoFTP()">Subir Documento</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('#documentsTable').length) {
+            $('#documentsTable').DataTable({
+                pageLength: 10,
+                language: { url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json' }
+            });
+        }
+    });
+
+    function guardarCambiosRapidos() {
+        const idFile = document.getElementById('inputIdFile').value;
+        const nuevoStatus = document.getElementById('selectStatus').value;
+        const nuevoLawyer = document.getElementById('selectLawyer').value;
+
+        const data = { idStatus: parseInt(nuevoStatus), idLawyer: parseInt(nuevoLawyer) };
+
+        fetch('/api/files/' + idFile, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Cambios guardados exitosamente!');
+                    location.reload();
+                } else {
+                    return response.json().then(error => alert('Error: ' + (error.error || 'Desconocido')));
+                }
+            })
+            .catch(error => alert('Ocurrió un error al guardar los cambios.'));
+    }
+
+    function abrirModalSubir() { document.getElementById('modalSubir').style.display = 'flex'; }
+    function cerrarModalSubir() { document.getElementById('modalSubir').style.display = 'none'; }
+
+    function subirDocumentoFTP() {
+        const formData = new FormData();
+        formData.append('idFile', document.getElementById('inputIdFile').value);
+        formData.append('name', document.getElementById('docName').value);
+        formData.append('documentType', document.getElementById('docType').value);
+        formData.append('descripcion', document.getElementById('docDesc').value);
+        formData.append('file', document.getElementById('archivoFisico').files[0]);
+
+        fetch('/api/documents/upload-ftp', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('¡Documento subido exitosamente!');
+                    location.reload();
+                } else {
+                    return response.text().then(error => alert('Error: ' + error));
+                }
+            })
+            .catch(error => alert('Error al subir el documento'));
+
+        cerrarModalSubir();
+    }
+
+    // --- VER DOCUMENTO ---
+    function verDocumento(id) {
+        fetch('/api/documents/ver/' + id)
+            .then(response => {
+                if (!response.ok) throw new Error('Error al obtener el archivo');
+                // Obtenemos el tipo de contenido (PDF, imagen, etc.) y el archivo
+                const contentType = response.headers.get('Content-Type');
+                return response.blob().then(blob => ({ blob, contentType }));
+            })
+            .then(({ blob, contentType }) => {
+                // Creamos el archivo con el tipo correcto
+                const file = new Blob([blob], { type: contentType });
+                const fileURL = URL.createObjectURL(file);
+
+                // Abrimos el archivo en una nueva pestaña
+                window.open(fileURL, '_blank');
+            })
+            .catch(error => alert('No se pudo abrir el documento: ' + error.message));
+    }
+
+    // --- DESCARGAR DOCUMENTO ---
+    function descargarDocumento(id) {
+        window.open('/api/documents/descargar/' + id, '_blank');
+    }
+
+    // --- ELIMINAR DOCUMENTO ---
+    function eliminarDocumento(id) {
+        if (confirm('¿Estás seguro de que deseas eliminar este documento?')) {
+            fetch('/api/documents/' + id, {
+                method: 'DELETE'
+            })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Documento eliminado correctamente');
+                        location.reload();
+                    } else {
+                        return response.json().then(error => alert('Error: ' + (error.error || 'Desconocido')));
+                    }
+                })
+                .catch(error => alert('Error al eliminar el documento'));
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+/* ==============================
+   CONTENIDO DE ABOGADOS
+============================== */
+
+/* No necesita padding extra porque .main-content ya lo tiene */
+
+/* ==============================
+   TABLA DE ABOGADOS
+============================== */
+
+#lawyersTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+#lawyersTable thead th {
+    background: #f8fafc;
+    color: #425675;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 17px 12px;
+    border-bottom: 1px solid #dce5ef;
+    white-space: nowrap;
+}
+
+#lawyersTable tbody td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 14px;
+    color: #64748b;
+    vertical-align: middle;
+}
+
+#lawyersTable tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Nombre del abogado */
+.lawyer-name strong {
+    color: #172b46;
+    font-weight: 600;
+}
+
+/* Etiqueta de estado */
+.status-label {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #edf4ff;
+    color: #29459b;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==============================
+   ACCIONES (Botones Ver / Editar)
+============================== */
+
+.table-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Los estilos de .btn-view y .btn-edit ya están en users.css */
+
+/* ==============================
+   ESTADO VACÍO
+============================== */
+
+.empty-state {
+    text-align: center;
+    padding: 60px 25px;
+    color: #94a3b8;
+}
+
+.empty-icon {
+    font-size: 50px;
+    margin-bottom: 20px;
+    color: #cbd5e1;
+}
+
+.empty-state h3 {
+    color: #172b46;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #718096;
+    font-size: 15px;
+}
+
+/* ==============================
+   DATATABLES
+============================== */
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+    border: 1px solid #dbe5f3 !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+    background: #ffffff !important;
+    color: #172b46 !important;
+    outline: none !important;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+    border-color: #29459b !important;
+    box-shadow: 0 0 0 3px rgba(41, 69, 155, 0.08);
+}
+
+.dt-container .dt-search label,
+.dt-container .dt-length label {
+    color: #718096;
+    font-size: 14px;
+}
+
+.dt-container .dt-info {
+    color: #718096;
+    font-size: 13px;
+}
+
+.dt-container .dt-paging button {
+    border: 1px solid #dbe5f3 !important;
+    border-radius: 8px !important;
+    background: white !important;
+    color: #29459b !important;
+    margin: 3px !important;
+    padding: 7px 12px !important;
+}
+
+.dt-container .dt-paging button:hover {
+    background: #edf3ff !important;
+}
+
+.dt-container .dt-paging button.current {
+    background: #29459b !important;
+    color: white !important;
+    border-color: #29459b !important;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 900px) {
+    .table-container {
+        padding: 20px;
+    }
+
+    .table-header {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .table-container {
+        padding: 15px;
+    }
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.table-actions button {
+    background: #fff;
+    border: 1px solid #dbe5f3;
+    color: #29459b;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.table-actions button:hover {
+    background: #edf3ff;
+    border-color: #29459b;
+}
+
+.table-actions .btn-edit:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.table-actions button i {
+    font-size: 14px;
+}

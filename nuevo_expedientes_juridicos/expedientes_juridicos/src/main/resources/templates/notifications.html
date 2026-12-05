@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones | Sistema Jurídico</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}">
+    <link rel="stylesheet" th:href="@{/css/notifications.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+</head>
+
+<body>
+<div class="dashboard-container">
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+
+    <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1>Gestión de notificaciones</h1>
+                <p>Centro de avisos y notificaciones del sistema.</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${username != null ? #strings.substring(username,0,1).toUpperCase() : 'U'}">U</div>
+                <div>
+                    <strong th:text="${username != null ? username : 'Usuario'}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="appointments-content">
+            <!-- TITLE -->
+            <div class="page-title-section">
+                <div>
+                    <h2>Notificaciones</h2>
+                    <p>Administra las notificaciones enviadas y recibidas.</p>
+                </div>
+                <button class="btn-primary" type="button">
+                    <i class="fa-solid fa-plus"></i> Nueva notificación
+                </button>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue"><i class="fa-solid fa-bell"></i></div>
+                    <div class="summary-info">
+                        <span>Total de notificaciones</span>
+                        <h3 th:text="${notifications != null ? #lists.size(notifications) : 0}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <section class="table-section">
+                <div class="table-header">
+                    <h3>Listado de notificaciones</h3>
+                    <p>Historial de notificaciones del sistema.</p>
+                </div>
+
+                <div class="table-container" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+                    <table id="notificationsTable">
+                        <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Título / Mensaje</th>
+                            <th>Cita / Expediente</th>
+                            <th>Usuario</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="n : ${notifications}">
+                            <!-- TIPO -->
+                            <td th:text="${n.notificationType != null ? n.notificationType : '-'}"></td>
+
+                            <!-- TÍTULO Y MENSAJE -->
+                            <td>
+                                <strong th:text="${n.title != null ? n.title : 'Sin título'}" style="color: #172b46;"></strong>
+                                <br>
+                                <small th:text="${n.message != null ? n.message : 'Sin mensaje'}" style="color: #94a3b8;"></small>
+                            </td>
+
+                            <!-- CITA O EXPEDIENTE -->
+                            <td>
+                                <span th:if="${n.idAppointment != null}">Cita #<span th:text="${n.idAppointment}"></span></span>
+                                <span th:if="${n.idFile != null}">Exp #<span th:text="${n.idFile}"></span></span>
+                            </td>
+
+                            <!-- USUARIO -->
+                            <td th:text="${n.idUser != null ? n.idUser : '-'}"></td>
+
+                            <!-- FECHA -->
+                            <td th:text="${n.createdAt != null ? #temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></td>
+
+                            <!-- ACCIONES -->
+                            <td>
+                                <div class="table-actions">
+                                    <button class="btn-view" title="Consultar"><i class="fa-solid fa-eye"></i></button>
+                                    <button class="btn-edit" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${notifications == null or #lists.isEmpty(notifications)}">
+                    <div class="empty-icon"><i class="fa-solid fa-bell-slash"></i></div>
+                    <h3>No hay notificaciones</h3>
+                    <p>Las notificaciones aparecerán aquí.</p>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        if ($('#notificationsTable').length) {
+            $('#notificationsTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                responsive: true,
+                language: { url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json' }
+            });
+        }
+    });
+</script>
+</body>
+</html>

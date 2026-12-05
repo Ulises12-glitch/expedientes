@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Documentos | Sistema Jurídico</title>
+
+    <!-- Estilos globales y del módulo -->
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/users.css}"> <!-- Clases globales de tarjetas y botones -->
+    <link rel="stylesheet" th:href="@{/css/document.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{sidebar :: sidebar(${role})}"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <!-- ENCABEZADO -->
+        <header class="topbar">
+            <div>
+                <h1>Gestión de documentos</h1>
+                <p>Organización y control de documentos jurídicos.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(username,0,1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${username}">Usuario</strong>
+                    <span th:if="${role == 'ROLE_ADMIN'}">Administrador</span>
+                    <span th:if="${role == 'ROLE_ABOGADO'}">Abogado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO -->
+        <section class="appointments-content">
+
+            <!-- TITULO Y BOTON -->
+            <div class="page-title-section">
+                <div>
+                    <h2>Documentos registrados</h2>
+                    <p>Consulta y organiza los documentos asociados a los expedientes.</p>
+                </div>
+
+                <button class="btn-primary" type="button">
+                    <i class="fa-solid fa-plus"></i> Nuevo documento
+                </button>
+            </div>
+
+            <!-- RESUMEN -->
+            <div class="summary-container" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+                <div class="summary-card">
+                    <div class="summary-icon blue">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div class="summary-info">
+                        <span>Total de documentos</span>
+                        <h3 th:text="${#lists.size(documents)}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA -->
+            <section class="table-section">
+
+                <div class="table-header">
+                    <h3>Listado de documentos</h3>
+                    <p>Información general de los documentos registrados.</p>
+                </div>
+
+                <!-- TABLA CON REGISTROS -->
+                <div class="table-container" th:if="${!#lists.isEmpty(documents)}">
+                    <table id="documentsTable">
+                        <thead>
+                        <tr>
+                            <th>Documento</th>
+                            <th>Tipo</th>
+                            <th>Expediente</th>
+                            <th>Descripción</th>
+                            <th>Fecha de registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="document : ${documents}">
+                            <td class="document-name">
+                                <strong th:text="${document.name}">Documento</strong>
+                            </td>
+                            <td th:text="${document.documentType != null ? document.documentType : 'No especificado'}"></td>
+                            <td th:text="${document.idFile != null ? document.idFile : 'No asignado'}"></td>
+                            <td th:text="${document.descripcion != null and !document.descripcion.isBlank() ? document.descripcion : 'Sin descripción'}"></td>
+                            <td th:text="${document.uploadedAt != null ? document.uploadedAt : 'Sin fecha'}"></td>
+                            <td>
+                                <div class="table-actions">
+                                    <button type="button" class="btn-view" title="Consultar">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn-edit" title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ESTADO VACIO -->
+                <div class="empty-state" th:if="${#lists.isEmpty(documents)}">
+                    <div class="empty-icon"><i class="fa-solid fa-file-lines"></i></div>
+                    <h3>No hay documentos registrados</h3>
+                    <p>Los documentos registrados aparecerán en este listado.</p>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- LIBRERIAS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+
+<!-- DATATABLES -->
+<script th:inline="none">
+    $(document).ready(function () {
+        if ($('#documentsTable').length) {
+            $('#documentsTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                responsive: true,
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-MX.json'
+                },
+                order: [[0, 'asc']]
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
